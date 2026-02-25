@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 
-export default function Sidebar() {
+export default function Sidebar({ onClose, isMobile: propIsMobile }) {
   const pathname = usePathname();
   const [isMobile, setIsMobile] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -19,6 +19,9 @@ export default function Sidebar() {
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  // Use prop isMobile if provided, otherwise use local state
+  const mobile = propIsMobile !== undefined ? propIsMobile : isMobile;
 
   const navigation = [
     {
@@ -70,104 +73,71 @@ export default function Sidebar() {
 
   const isActive = (href) => pathname === href || pathname?.startsWith(href + "/");
 
-  // Mobile menu toggle button
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
-
-  // Close menu when clicking a link on mobile
+  // Handle link click - close sidebar on mobile
   const handleLinkClick = () => {
-    if (isMobile) {
-      setIsOpen(false);
+    if (mobile && onClose) {
+      onClose();
     }
   };
 
   return (
-    <>
-      {/* Mobile Menu Button - Only visible on mobile */}
-      {isMobile && (
-        <button
-          onClick={toggleMenu}
-          className="fixed top-4 left-4 z-50 p-2 bg-[#1e2a4a] rounded-lg text-white shadow-lg"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            {isOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
-        </button>
-      )}
-
-      {/* Overlay for mobile */}
-      {isMobile && isOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40"
-          onClick={toggleMenu}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside className={`
-        fixed md:static inset-y-0 left-0 z-40
-        transform transition-transform duration-300 ease-in-out
-        ${isMobile && !isOpen ? '-translate-x-full' : 'translate-x-0'}
-        w-64 md:w-72
-        h-full bg-gradient-to-b from-[#1e2a4a] to-[#0f1a2f] text-white flex flex-col shadow-2xl
-      `}>
-        {/* Logo - Exactly as provided */}
-        <div className="p-6 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            {/* Logo - Scales of Justice */}
-            <div className="relative">
-              <div className="w-10 h-10 bg-[#1e3c5c] rounded-lg flex items-center justify-center shadow-md">
-                <svg className="w-6 h-6 text-[#c49a6c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-                </svg>
-              </div>
+    <aside className="h-full bg-gradient-to-b from-[#1e2a4a] to-[#0f1a2f] text-white flex flex-col shadow-2xl overflow-y-auto">
+      {/* Logo - Responsive padding */}
+      <div className="p-4 sm:p-5 md:p-6 border-b border-white/10">
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Logo - Scales of Justice - Responsive sizing */}
+          <div className="relative flex-shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 bg-[#1e3c5c] rounded-lg flex items-center justify-center shadow-md">
+              <svg className="w-5 h-5 sm:w-5 sm:h-5 md:w-6 md:h-6 text-[#c49a6c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+              </svg>
             </div>
-            
-            {/* Text - Courtmate with Welcome back */}
-            <div>
-              <h1 className="text-xl font-bold font-serif text-white">Courtmate</h1>
-              <p className="text-xs text-gray-400 flex items-center">
-                <svg className="w-3 h-3 mr-1 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                </svg>
-                Your Legal Platform
-              </p>
-            </div>
+            {/* Decorative element - Responsive sizing */}
+            <div className="absolute -bottom-1 -right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-[#c49a6c] rounded-full border-2 border-[#1e2a4a]"></div>
+          </div>
+          
+          {/* Text - Courtmate with Your Legal Platform - Responsive text */}
+          <div className="min-w-0"> {/* Allows truncation if needed */}
+            <h1 className="text-base sm:text-lg md:text-xl font-bold font-serif text-white truncate">Courtmate</h1>
+            <p className="text-[10px] sm:text-xs text-gray-400 flex items-center truncate">
+              <svg className="w-2 h-2 sm:w-2.5 sm:h-2.5 mr-1 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+              <span className="truncate">Your Legal Platform</span>
+            </p>
           </div>
         </div>
+      </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
-          {navigation.map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              onClick={handleLinkClick}
-              className={`
-                flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200
-                ${isActive(item.href)
-                  ? 'bg-[#2a3a60] text-white shadow-lg'
-                  : 'text-gray-300 hover:bg-[#2a3a60]/50 hover:text-white'
-                }
-              `}
-            >
-              <span className="flex-shrink-0">{item.icon}</span>
-              <span className="font-medium text-sm">{item.name}</span>
-              {isActive(item.href) && (
-                <span className="ml-auto w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
-              )}
-            </Link>
-          ))}
-        </nav>
+      {/* Navigation - Responsive padding and spacing */}
+      <nav className="flex-1 px-2 sm:px-2.5 md:px-3 py-4 sm:py-5 md:py-6 space-y-0.5 sm:space-y-1 overflow-y-auto">
+        {navigation.map((item) => (
+          <Link
+            key={item.name}
+            href={item.href}
+            onClick={handleLinkClick}
+            className={`
+              flex items-center space-x-2 sm:space-x-2.5 md:space-x-3 px-3 sm:px-3.5 md:px-4 py-2.5 sm:py-2.5 md:py-3 rounded-lg sm:rounded-xl transition-all duration-200
+              ${isActive(item.href)
+                ? 'bg-[#2a3a60] text-white shadow-lg'
+                : 'text-gray-300 hover:bg-[#2a3a60]/50 hover:text-white'
+              }
+              touch-manipulation
+            `}
+          >
+            <span className="flex-shrink-0">
+              <span className="w-5 h-5 sm:w-5 sm:h-5 md:w-5 md:h-5">{item.icon}</span>
+            </span>
+            <span className="font-medium text-xs sm:text-sm md:text-sm truncate">{item.name}</span>
+            {isActive(item.href) && (
+              <span className="ml-auto w-1.5 h-1.5 bg-white rounded-full animate-pulse flex-shrink-0"></span>
+            )}
+          </Link>
+        ))}
+      </nav>
 
-        {/* Empty Footer */}
-        <div className="p-6"></div>
-      </aside>
-    </>
+      {/* Empty Footer - Minimal padding */}
+      <div className="p-3 sm:p-4 md:p-6"></div>
+    </aside>
   );
 }
